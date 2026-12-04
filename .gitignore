@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# OWASP Dependency-Check
+.nvd-api-key.local
+.tools/
+dc-report-latest/
+dc-report-*/

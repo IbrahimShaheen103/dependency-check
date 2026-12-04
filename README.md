@@ -29,6 +29,16 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Security Scanning
+
+Paste an NVD API key into `.nvd-api-key.local`, then run:
+
+```bash
+npm run security:check
+```
+
+The scan requires Java 11 or newer and network access to NVD (and potentially GitHub/NPM for package audit data). It writes the HTML report to `dc-report-latest/dependency-check-report.html` and the JSON report to `dc-report-latest/dependency-check-report.json`. An incomplete or failed scan must not be interpreted as a clean result.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
