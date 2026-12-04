@@ -56,6 +56,11 @@ export default function Home() {
     const workflowSteps = workflowList
       ? Array.from(workflowList.querySelectorAll<HTMLElement>("li"))
       : [];
+    const orbitNodes = Array.from(
+      document.querySelectorAll<SVGCircleElement>(
+        ".heroConstellation .orbitNode",
+      ),
+    );
     let observer: IntersectionObserver | undefined;
     if (!reducedMotion && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(
@@ -109,6 +114,15 @@ export default function Home() {
       if (!reducedMotion) {
         const scrollDelta = scrollY - previousScrollY;
         previousScrollY = scrollY;
+        const scrollVelocity = Math.min(Math.abs(scrollDelta) / 60, 1);
+        root.style.setProperty(
+          "--scroll-glow",
+          `${scrollVelocity * 10}px`,
+        );
+        root.style.setProperty(
+          "--scan-intensity",
+          String(0.24 + scrollVelocity * 0.42),
+        );
         const heroScroll = Math.min(scrollY, hero?.offsetHeight ?? 0);
         root.style.setProperty(
           "--scroll-drift",
@@ -196,15 +210,19 @@ export default function Home() {
           workflowSteps.forEach((step, index) => {
             step.classList.toggle("active", index === activeIndex);
           });
-          workflowList.style.setProperty(
-            "--workflow-progress",
-            String(
-              Math.max(
-                0,
-                Math.min(1, (anchor - bounds.top) / Math.max(bounds.height, 1)),
-              ),
-            ),
+          const progress = Math.max(
+            0,
+            Math.min(1, (anchor - bounds.top) / Math.max(bounds.height, 1)),
           );
+          const stageIndex =
+            activeIndex >= 0
+              ? activeIndex
+              : Math.round(progress * Math.max(workflowSteps.length - 1, 0));
+          workflowList.style.setProperty("--workflow-progress", String(progress));
+          orbitNodes.forEach((node, index) => {
+            node.classList.toggle("is-scanned", index < stageIndex);
+            node.classList.toggle("is-active", index === stageIndex);
+          });
         }
       }
     };
@@ -218,6 +236,8 @@ export default function Home() {
         }
         settleTimer = window.setTimeout(() => {
           root.style.setProperty("--scroll-drift", "0px");
+          root.style.setProperty("--scroll-glow", "0px");
+          root.style.setProperty("--scan-intensity", "0.24");
           settleTimer = undefined;
         }, 120);
       }
@@ -244,11 +264,29 @@ export default function Home() {
             "--hero-orbit-tilt",
             `${(x - 0.5) * 8}deg`,
           );
+          let closestIndex = -1;
+          let closestDistance = Infinity;
+          const focusRadius = Math.max(bounds.width, bounds.height) * 0.09;
+          orbitNodes.forEach((node, index) => {
+            const nodeBounds = node.getBoundingClientRect();
+            const distance = Math.hypot(
+              event.clientX - (nodeBounds.left + nodeBounds.width / 2),
+              event.clientY - (nodeBounds.top + nodeBounds.height / 2),
+            );
+            if (distance < closestDistance && distance <= focusRadius) {
+              closestDistance = distance;
+              closestIndex = index;
+            }
+          });
+          orbitNodes.forEach((node, index) => {
+            node.classList.toggle("is-focused", index === closestIndex);
+          });
         };
         const resetHeroPointer = () => {
           hero.style.removeProperty("--pointer-x");
           hero.style.removeProperty("--pointer-y");
           hero.style.removeProperty("--hero-orbit-tilt");
+          orbitNodes.forEach((node) => node.classList.remove("is-focused"));
         };
         hero.addEventListener("pointermove", trackHeroPointer);
         hero.addEventListener("pointerleave", resetHeroPointer);
@@ -332,6 +370,8 @@ export default function Home() {
       [
         "--scroll-progress",
         "--scroll-drift",
+        "--scroll-glow",
+        "--scan-intensity",
         "--hero-parallax-back",
         "--hero-parallax-front",
         "--hero-content-shift",
@@ -346,6 +386,9 @@ export default function Home() {
       limits?.style.removeProperty("--limits-rotation");
       limits?.style.removeProperty("--limits-scale");
       workflowList?.style.removeProperty("--workflow-progress");
+      orbitNodes.forEach((node) => {
+        node.classList.remove("is-scanned", "is-active", "is-focused");
+      });
     };
   }, []);
 

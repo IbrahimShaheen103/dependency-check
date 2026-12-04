@@ -13,6 +13,7 @@
   background: linear-gradient(90deg, #55d6be, #b9ffbf 55%, #e0fff3);
   transform: scaleX(var(--scroll-progress, 0));
   transform-origin: left center;
+  box-shadow: 0 0 var(--scroll-glow, 0px) #b9ffbf80;
   pointer-events: none;
 }
 
@@ -104,6 +105,8 @@
     transparent 116deg
   );
   mask-image: radial-gradient(circle, transparent 57%, #000 58% 100%);
+  opacity: var(--scan-intensity, 0.24);
+  transition: opacity var(--motion-fast) linear;
 }
 
 .heroConstellation svg {
@@ -146,6 +149,26 @@
   fill: #b9ffbf;
   stroke: #071b1b;
   stroke-width: 4;
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    fill var(--motion-fast) ease,
+    opacity var(--motion-fast) ease,
+    transform var(--motion-ui) var(--ease-premium),
+    filter var(--motion-ui) var(--ease-premium);
+}
+
+.heroConstellation .orbitNode.is-scanned {
+  fill: #55d6be;
+  opacity: 0.8;
+}
+
+.heroConstellation .orbitNode.is-active,
+.heroConstellation .orbitNode.is-focused {
+  fill: #e0fff3;
+  filter: drop-shadow(0 0 0.55rem #b9ffbf);
+  opacity: 1;
+  transform: scale(1.6);
 }
 
 .heroConstellation .orbitCore {
@@ -424,7 +447,7 @@
 }
 
 .reports .reportGrid article:nth-child(2) {
-  --report-depth: -8px;
+  --report-depth: 6px;
 }
 
 .run {
@@ -681,6 +704,11 @@
     animation: node-pulse 3s ease-in-out infinite;
   }
 
+  .heroConstellation .orbitNode.is-active,
+  .heroConstellation .orbitNode.is-focused {
+    animation: none;
+  }
+
   .heroConstellation .nodeThree {
     animation-delay: 900ms;
   }
@@ -803,6 +831,16 @@
 }
 
 @media (max-width: 800px) {
+  .hero h1,
+  .limits h2 {
+    font-size: clamp(2rem, 9.5vw, 3rem);
+  }
+
+  h2,
+  .limits h2 {
+    font-size: clamp(2.125rem, 10vw, 3rem);
+  }
+
   .heroConstellation {
     z-index: 0;
     top: 30%;
@@ -831,6 +869,57 @@
 
   .heroTitleLine {
     white-space: nowrap;
+  }
+
+  .two,
+  .review {
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 6vw;
+  }
+
+  .foundation .two > h2,
+  .review h2 {
+    font-size: clamp(3rem, 4.6vw, 4.5rem);
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1050px) {
+  .two,
+  .review {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .heading {
+    display: block;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1000px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    min-height: unset;
+    padding: 4rem 0;
+  }
+
+  .notesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 801px) and (max-width: 950px) {
+  .run {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards article:last-child {
+    grid-column: 1 / -1;
   }
 }
 
