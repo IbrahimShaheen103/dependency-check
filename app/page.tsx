@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 const steps = [
   ["01", "Add or update dependencies", "A developer changes an npm package and its lockfile."],
@@ -17,7 +18,7 @@ export default function Home() {
   return <main>
     <a className="skip" href="#workflow">Skip to workflow</a>
     <section className="hero" id="top">
-      <nav><a className="brand" href="#top"><b>⌁</b> Dependency Check <em>Demo</em></a><div><a href="#workflow">Workflow</a><a href="#reports">Reports</a><a className="pill" href="https://github.com/IbrahimShaheen103/dependency-check" target="_blank" rel="noreferrer">GitHub ↗</a></div></nav>
+      <nav><a className="brand" href="#top" style={{ display: "inline-flex", alignItems: "center", gap: ".45rem", whiteSpace: "nowrap" }}><Image src="/icon.svg" alt="" width={24} height={24} /><span>Dependency Check <em>Demo</em></span></a><div><a href="#workflow">Workflow</a><a href="#reports">Reports</a><a className="pill" href="https://github.com/IbrahimShaheen103/dependency-check" target="_blank" rel="noreferrer">GitHub ↗</a></div></nav>
       <div className="heroGrid"><div><p className="tag">● &nbsp;OWASP DEPENDENCY-CHECK DEMO</p><h1>Dependency Security<br />Starts With <i>Awareness.</i></h1><p className="summary">A practical frontend developer demo for identifying known vulnerabilities in third-party npm dependencies—before they become production surprises.</p><p className="actions"><a className="button solid" href="#workflow">Explore the workflow ↓</a><a className="button" href="https://github.com/IbrahimShaheen103/dependency-check#readme" target="_blank" rel="noreferrer">Read the README ↗</a></p></div><aside className="terminal" aria-label="Dependency scan illustration"><header><span>● SCAN PIPELINE</span><strong>READY</strong></header><div className="terminalBody"><code><b>$</b> npm run security:check</code><div className="progress"><span /></div><div className="checks"><span>✓ Lockfile</span><span>✓ NVD / CVEs</span><span>✓ Reports</span></div></div><footer>dependency-check <span>npm-focused analysis</span></footer></aside></div>
     </section>
     <section className="section foundation"><label>01 / FOUNDATION</label><div className="two"><h2>Know what you<br />ship <i>with.</i></h2><div><p className="lead">Software Composition Analysis (SCA) helps teams understand the third-party components that make up an application.</p><p>OWASP Dependency-Check identifies dependencies and checks identified components against known vulnerability information such as the National Vulnerability Database (NVD) and CVEs. It makes the npm dependency tree a deliberate part of delivery.</p><aside className="notice"><b>⌁</b><span><strong>Important scope:</strong> Dependency-Check is not a complete application security scanner. It complements SAST, secret scanning, code review, and penetration testing—it does not replace them.</span></aside></div></div></section>
