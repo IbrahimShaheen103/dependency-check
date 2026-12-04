@@ -1,69 +1,33 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+const steps = [
+  ["01", "Add or update dependencies", "A developer changes an npm package and its lockfile."],
+  ["02", "Run the security scan", "Use the project command to examine declared npm dependencies."],
+  ["03", "Dependency analysis", "Components are identified and matched with known vulnerability data."],
+  ["04", "Generate reports", "A completed scan writes HTML and JSON output."],
+  ["05", "Review findings", "Check severity, CVEs, dependency paths, affected versions, and fixes."],
+  ["06", "Remediate and verify", "Apply compatible fixes, then rerun the scan and project checks."],
+];
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [copied, setCopied] = useState(false);
+  async function copy() { await navigator.clipboard.writeText("npm run security:check"); setCopied(true); setTimeout(() => setCopied(false), 1600); }
+  return <main>
+    <a className="skip" href="#workflow">Skip to workflow</a>
+    <section className="hero" id="top">
+      <nav><a className="brand" href="#top"><b>⌁</b> Dependency Check <em>Demo</em></a><div><a href="#workflow">Workflow</a><a href="#reports">Reports</a><a className="pill" href="https://github.com/IbrahimShaheen103/dependency-check" target="_blank" rel="noreferrer">GitHub ↗</a></div></nav>
+      <div className="heroGrid"><div><p className="tag">● &nbsp;OWASP DEPENDENCY-CHECK DEMO</p><h1>Dependency Security<br />Starts With <i>Awareness.</i></h1><p className="summary">A practical frontend developer demo for identifying known vulnerabilities in third-party npm dependencies—before they become production surprises.</p><p className="actions"><a className="button solid" href="#workflow">Explore the workflow ↓</a><a className="button" href="https://github.com/IbrahimShaheen103/dependency-check#readme" target="_blank" rel="noreferrer">Read the README ↗</a></p></div><aside className="terminal" aria-label="Dependency scan illustration"><header><span>● SCAN PIPELINE</span><strong>READY</strong></header><div className="terminalBody"><code><b>$</b> npm run security:check</code><div className="progress"><span /></div><div className="checks"><span>✓ Lockfile</span><span>✓ NVD / CVEs</span><span>✓ Reports</span></div></div><footer>dependency-check <span>npm-focused analysis</span></footer></aside></div>
+    </section>
+    <section className="section foundation"><label>01 / FOUNDATION</label><div className="two"><h2>Know what you<br />ship <i>with.</i></h2><div><p className="lead">Software Composition Analysis (SCA) helps teams understand the third-party components that make up an application.</p><p>OWASP Dependency-Check identifies dependencies and checks identified components against known vulnerability information such as the National Vulnerability Database (NVD) and CVEs. It makes the npm dependency tree a deliberate part of delivery.</p><aside className="notice"><b>⌁</b><span><strong>Important scope:</strong> Dependency-Check is not a complete application security scanner. It complements SAST, secret scanning, code review, and penetration testing—it does not replace them.</span></aside></div></div></section>
+    <section className="section workflow" id="workflow"><label>02 / DEVELOPER WORKFLOW</label><div className="heading"><h2>From install to<br /><i>informed action.</i></h2><p>Security scanning belongs in the same rhythm as dependency updates, reviews, and releases.</p></div><ol>{steps.map(([n,t,d], i) => <li key={n} className={i === 1 ? "active" : ""}><span>{n}</span><div><h3>{t}</h3><p>{d}</p></div>{i === 1 ? <code>npm run security:check</code> : <b>↘</b>}</li>)}</ol></section>
+    <section className="section timing"><label>03 / HABIT</label><h2>Run scans when<br />the context is <i>fresh.</i></h2><div className="cards"><article><b>⌘</b><h3>During development</h3><p>Run a scan after adding or updating dependencies, while the change is easy to understand and test.</p></article><article><b>↗</b><h3>Before pull requests &amp; releases</h3><p>Review newly introduced and existing findings alongside normal project checks.</p></article><article><b>◷</b><h3>After release</h3><p>Scan periodically. New vulnerabilities can be disclosed after a dependency was initially considered safe.</p></article></div></section>
+    <section className="run"><div><label>04 / RUN LOCALLY</label><h2>One command.<br /><i>Useful context.</i></h2><p>This demo requires Node.js, npm, Java, and a local NVD API key in <code>.nvd-api-key.local</code>. The key stays local and must never be committed.</p></div><div className="command"><label>TERMINAL</label><div><code><b>$</b> npm run security:check</code><button onClick={copy}>{copied ? "Copied" : "Copy"}</button></div><p>The scan uses the project&apos;s lockfile as its reproducible dependency input.</p></div></section>
+    <section className="section reports" id="reports"><label>05 / OUTPUT</label><div className="heading"><h2>Reports for people<br />and <i>pipelines.</i></h2><p>Confirm the latest scan completed successfully before relying on a report. Stale output is not a security decision.</p></div><div className="reportGrid"><article><b>HTML</b><h3>HTML Report</h3><code>dc-report-latest/<wbr />dependency-check-report.html</code><p>Human-readable output for browsing findings, evidence, and vulnerability details.</p></article><article><b>JSON</b><h3>JSON Report</h3><code>dc-report-latest/<wbr />dependency-check-report.json</code><p>Structured output for automation, parsing, and comparison in other workflows.</p></article></div></section>
+    <section className="section review"><div><label>06 / JUDGMENT</label><h2>A finding is the<br />start of the <i>review.</i></h2><p>Reports provide evidence, not a final verdict. Use them to guide an informed technical investigation.</p></div><div className="reviews">{[["Severity","Use Critical, High, Medium, and Low as a starting point—not a substitute for context."],["CVE identifiers","Verify the affected component, conditions, and current guidance."],["Dependency path","Determine whether a finding is direct or transitive."],["Versions","Confirm affected ranges and compatible fixed versions."],["Technical validation","A reported vulnerability is not automatically exploitable."]].map(([a,b])=><article key={a}><h3>{a}</h3><p>{b}</p></article>)}</div></section>
+    <section className="section notes"><label>07 / CONFIGURATION NOTES</label><h2>Purpose-built for<br />this <i>npm demo.</i></h2><div className="notesGrid"><article><b>01</b><h3>npm-focused analysis</h3><p>Node Package and Node Audit inspect the npm dependency tree and lockfile.</p></article><article><b>02</b><h3>Relevant analyzers only</h3><p>Yarn Audit and .NET Assembly analysis are disabled for this npm-only project.</p></article><article><b>03</b><h3>Secret stays local</h3><p>The NVD API key is read from an ignored local file and never stored in source.</p></article><article><b>04</b><h3>Coverage has limits</h3><p>OSS Index availability depends on required credentials. Data freshness affects each scan.</p></article></div></section>
+    <section className="limits"><div><label>08 / KEEP IN MIND</label><h2>Scanning is a<br /><i>signal</i>, not a verdict.</h2></div><ul><li>A successful scan does not mean zero vulnerabilities.</li><li>Data freshness and component identification affect results.</li><li>Dependency-Check does not prove application code is secure.</li><li>Every finding needs developer investigation and validation.</li></ul></section>
+    <footer className="siteFooter"><span className="brand"><b>⌁</b> Dependency Check <em>Demo</em></span><p>Educational project—not a certification or guarantee that an application is secure.</p><div><a href="https://owasp.org/www-project-dependency-check/" target="_blank" rel="noreferrer">OWASP ↗</a><a href="https://github.com/IbrahimShaheen103/dependency-check" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://github.com/IbrahimShaheen103/dependency-check#readme" target="_blank" rel="noreferrer">README ↗</a></div></footer>
+  </main>;
 }
