@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const steps = [
@@ -34,6 +34,66 @@ const steps = [
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
+
+    const root = document.documentElement;
+    const sections = document.querySelectorAll<HTMLElement>(
+      "main > section:not(.hero)",
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
+    );
+
+    root.classList.add("motion-enabled");
+    sections.forEach((section) => {
+      section.classList.add("scroll-reveal");
+      observer.observe(section);
+    });
+
+    let frameId = 0;
+    const updateParallax = () => {
+      frameId = 0;
+      const offset = Math.min(window.scrollY, window.innerHeight) * 0.12;
+      root.style.setProperty("--hero-parallax-offset", `${offset}px`);
+    };
+    const handleScroll = () => {
+      if (frameId === 0) {
+        frameId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+      if (frameId !== 0) {
+        window.cancelAnimationFrame(frameId);
+      }
+      sections.forEach((section) => {
+        section.classList.remove("scroll-reveal", "is-visible");
+      });
+      root.classList.remove("motion-enabled");
+      root.style.removeProperty("--hero-parallax-offset");
+    };
+  }, []);
+
   async function copy() {
     await navigator.clipboard.writeText("npm run security:check");
     setCopied(true);
