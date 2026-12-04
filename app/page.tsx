@@ -39,6 +39,8 @@ export default function Home() {
     const root = document.documentElement;
     const hero = document.querySelector<HTMLElement>(".hero");
     const foundation = document.querySelector<HTMLElement>(".foundation");
+    const reports = document.querySelector<HTMLElement>(".reports");
+    const limits = document.querySelector<HTMLElement>(".limits");
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -78,6 +80,17 @@ export default function Home() {
     let frameId = 0;
     let settleTimer: number | undefined;
     let previousScrollY = window.scrollY;
+    const getSectionProgress = (section: HTMLElement) => {
+      const bounds = section.getBoundingClientRect();
+      return Math.max(
+        0,
+        Math.min(
+          1,
+          (window.innerHeight - bounds.top) /
+            (window.innerHeight + section.offsetHeight),
+        ),
+      );
+    };
     const updateScrollEffects = () => {
       frameId = 0;
       const scrollY = window.scrollY;
@@ -126,19 +139,39 @@ export default function Home() {
           `${heroProgress * 18}deg`,
         );
         if (foundation) {
-          const bounds = foundation.getBoundingClientRect();
-          const progress = Math.max(
-            0,
-            Math.min(
-              1,
-              (window.innerHeight - bounds.top) /
-                (window.innerHeight + foundation.offsetHeight),
-            ),
-          );
+          const progress = getSectionProgress(foundation);
           foundation.style.setProperty(
             "--foundation-parallax",
             `${progress * -96}px`,
           );
+          foundation.style.setProperty(
+            "--foundation-rotation",
+            `${(progress - 0.5) * 4}deg`,
+          );
+        }
+
+        if (reports) {
+          const progress = getSectionProgress(reports);
+          const movement = window.innerWidth <= 800 ? 2 : 6;
+          reports.style.setProperty(
+            "--reports-tilt",
+            `${(0.5 - progress) * movement}deg`,
+          );
+          reports.style.setProperty(
+            "--reports-shift",
+            `${(0.5 - progress) * movement * 3}px`,
+          );
+        }
+
+        if (limits) {
+          const progress = getSectionProgress(limits);
+          const ringScale =
+            0.82 + (1 - Math.abs(progress - 0.5) * 2) * 0.28;
+          limits.style.setProperty(
+            "--limits-rotation",
+            `${(progress - 0.5) * 120}deg`,
+          );
+          limits.style.setProperty("--limits-scale", String(ringScale));
         }
 
         if (workflowList) {
@@ -307,6 +340,11 @@ export default function Home() {
         "--hero-orbit-rotation",
       ].forEach((property) => root.style.removeProperty(property));
       foundation?.style.removeProperty("--foundation-parallax");
+      foundation?.style.removeProperty("--foundation-rotation");
+      reports?.style.removeProperty("--reports-tilt");
+      reports?.style.removeProperty("--reports-shift");
+      limits?.style.removeProperty("--limits-rotation");
+      limits?.style.removeProperty("--limits-scale");
       workflowList?.style.removeProperty("--workflow-progress");
     };
   }, []);
@@ -326,6 +364,7 @@ export default function Home() {
         <div className="heroConstellation" aria-hidden="true">
           <svg viewBox="0 0 520 520" role="presentation">
             <circle className="orbit orbitOuter" cx="260" cy="260" r="220" />
+            <circle className="orbit orbitDepth" cx="260" cy="260" r="188" />
             <circle className="orbit orbitInner" cx="260" cy="260" r="154" />
             <path
               className="orbitPath"

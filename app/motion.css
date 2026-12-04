@@ -1,3 +1,10 @@
+:root {
+  --motion-fast: 180ms;
+  --motion-ui: 280ms;
+  --motion-reveal: 650ms;
+  --ease-premium: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 .scrollProgress {
   position: fixed;
   z-index: 100;
@@ -51,13 +58,14 @@
 
 .heroConstellation {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   top: 50%;
   right: -5%;
   width: min(58vw, 680px);
   aspect-ratio: 1;
-  opacity: 0.28;
+  opacity: 0.24;
   pointer-events: none;
+  perspective: 900px;
   transform:
     translate3d(
       var(--scroll-drift, 0px),
@@ -68,11 +76,39 @@
     rotate(var(--hero-orbit-rotation, 0deg))
     scale(var(--hero-orbit-scale, 1));
   transform-style: preserve-3d;
-  transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform var(--motion-ui) var(--ease-premium);
   will-change: transform;
 }
 
+.heroConstellation::before,
+.heroConstellation::after {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.heroConstellation::before {
+  border: 1px solid #b9ffbf12;
+  background: radial-gradient(circle, #b9ffbf0a, transparent 68%);
+  box-shadow: inset 0 0 5rem #55d6be0a;
+}
+
+.heroConstellation::after {
+  inset: 11%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0deg,
+    #b9ffbf1c 58deg,
+    transparent 116deg
+  );
+  mask-image: radial-gradient(circle, transparent 57%, #000 58% 100%);
+}
+
 .heroConstellation svg {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -80,6 +116,7 @@
   fill: none;
   stroke: #8de5cb;
   stroke-width: 1.2;
+  filter: drop-shadow(0 0 0.7rem #55d6be12);
 }
 
 .heroConstellation .orbit {
@@ -92,10 +129,17 @@
   stroke-dasharray: 1 12;
 }
 
+.heroConstellation .orbitDepth {
+  stroke: #b9ffbf40;
+  stroke-dasharray: 1 7;
+  opacity: 0.45;
+}
+
 .heroConstellation .orbitPath {
   stroke: #65b5a0;
   stroke-dasharray: 5 9;
   opacity: 0.7;
+  stroke-dashoffset: var(--scroll-drift, 0px);
 }
 
 .heroConstellation .orbitNode {
@@ -113,12 +157,24 @@
 .hero nav,
 .heroGrid {
   position: relative;
+}
+
+.hero nav {
+  z-index: 3;
+}
+
+.heroGrid {
   z-index: 1;
 }
 
 .heroGrid {
   transform: translate3d(0, var(--hero-content-shift, 0px), 0);
   opacity: var(--hero-content-opacity, 1);
+}
+
+.terminal {
+  background-color: #0c2b2acb;
+  backdrop-filter: blur(10px);
 }
 
 .motion-enabled .heroGrid {
@@ -129,16 +185,16 @@
   opacity: 0;
   transform: translate3d(0, 1.5rem, 0);
   transition:
-    opacity 650ms ease,
-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity var(--motion-reveal) ease,
+    transform var(--motion-reveal) var(--ease-premium);
 }
 
 .motion-enabled .siteFooter.scroll-reveal {
   opacity: 0;
   transform: translate3d(0, 1.5rem, 0);
   transition:
-    opacity 650ms ease,
-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity var(--motion-reveal) ease,
+    transform var(--motion-reveal) var(--ease-premium);
 }
 
 .motion-enabled main > section:not(.hero).scroll-reveal.is-visible {
@@ -169,7 +225,9 @@
   letter-spacing: -0.12em;
   line-height: 0.9;
   pointer-events: none;
-  transform: translate3d(0, var(--foundation-parallax, 0px), 0);
+  transform:
+    translate3d(0, var(--foundation-parallax, 0px), 0)
+    rotate(var(--foundation-rotation, 0deg));
   will-change: transform;
 }
 
@@ -333,7 +391,7 @@
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 250ms ease;
+  transition: transform var(--motion-fast) var(--ease-premium);
 }
 
 .button {
@@ -354,6 +412,19 @@
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reports .reportGrid {
+  transform-origin: center 45%;
+  transform-style: preserve-3d;
+}
+
+.reports .reportGrid article:first-child {
+  --report-depth: 14px;
+}
+
+.reports .reportGrid article:nth-child(2) {
+  --report-depth: -8px;
 }
 
 .run {
@@ -415,6 +486,9 @@
     0 0 0 7rem #b9ffbf06;
   content: "";
   pointer-events: none;
+  transform:
+    rotate(var(--limits-rotation, 0deg))
+    scale(var(--limits-scale, 1));
 }
 
 .limits li {
@@ -476,6 +550,25 @@
   }
 }
 
+@keyframes lens-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-flow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes core-breathe {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.2);
+  }
+}
+
 @keyframes node-pulse {
   50% {
     opacity: 0.4;
@@ -525,12 +618,6 @@
   }
 }
 
-@keyframes limit-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes card-arrive {
   from {
     opacity: 0;
@@ -561,7 +648,33 @@
   .heroConstellation .orbitInner {
     transform-box: view-box;
     transform-origin: center;
-    animation: orbit-spin 55s linear infinite;
+    animation: orbit-spin 55s linear infinite reverse;
+  }
+
+  .heroConstellation .orbitOuter {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: orbit-spin 96s linear infinite;
+  }
+
+  .heroConstellation .orbitDepth {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: orbit-spin 68s linear infinite reverse;
+  }
+
+  .heroConstellation .orbitPath {
+    animation: orbit-flow 8s linear infinite;
+  }
+
+  .heroConstellation .orbitCore {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: core-breathe 4s ease-in-out infinite;
+  }
+
+  .heroConstellation::after {
+    animation: lens-sweep 24s linear infinite;
   }
 
   .heroConstellation .orbitNode:nth-of-type(odd) {
@@ -572,16 +685,29 @@
     animation-delay: 900ms;
   }
 
-  .limits::before {
-    animation: limit-orbit 70s linear infinite;
-  }
-
   .progress span::after {
     animation: scan-sweep 2.8s ease-in-out infinite;
   }
 
   .workflow li.active {
     background: linear-gradient(90deg, #b9ffbf10, transparent 70%);
+    box-shadow: inset 2px 0 #b9ffbf70;
+  }
+
+  .workflow li > div {
+    transition: transform var(--motion-ui) var(--ease-premium);
+  }
+
+  .workflow li.active > div {
+    transform: perspective(1200px) translate3d(8px, 0, 0) rotateY(-0.4deg);
+  }
+
+  .reports .reportGrid {
+    transform:
+      perspective(1400px)
+      rotateX(var(--reports-tilt, 0deg))
+      translate3d(0, var(--reports-shift, 0px), 0);
+    will-change: transform;
   }
 }
 
@@ -600,13 +726,12 @@
   .command button {
     transform: translate3d(var(--magnetic-x, 0px), var(--magnetic-y, 0px), 0);
     transition:
-      transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform var(--motion-ui) var(--ease-premium),
       background-color 200ms ease,
       border-color 200ms ease;
   }
 
   .cards article,
-  .reportGrid article,
   .notesGrid article {
     transform:
       perspective(900px)
@@ -615,6 +740,16 @@
       translate3d(0, var(--card-lift, 0px), 0);
     transform-style: preserve-3d;
     transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .reportGrid article {
+    transform:
+      perspective(900px)
+      rotateX(var(--card-tilt-x, 0deg))
+      rotateY(var(--card-tilt-y, 0deg))
+      translate3d(0, var(--card-lift, 0px), var(--report-depth, 0px));
+    transform-style: preserve-3d;
+    transition: transform 380ms var(--ease-premium);
   }
 
   .run .command {
@@ -669,10 +804,19 @@
 
 @media (max-width: 800px) {
   .heroConstellation {
+    z-index: 0;
     top: 30%;
     right: -35%;
     width: 90vw;
-    opacity: 0.2;
+    opacity: 0.24;
+  }
+
+  .heroConstellation::after {
+    opacity: 0.65;
+  }
+
+  .reports .reportGrid article {
+    --report-depth: 0px;
   }
 
   .hero::after {
@@ -714,6 +858,7 @@
   .heroGrid,
   .heroConstellation,
   .foundation::after,
+  .reports .reportGrid,
   .run::after,
   .limits::before,
   .hero::before,
