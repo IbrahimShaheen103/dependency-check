@@ -38,6 +38,7 @@ export default function Home() {
   useEffect(() => {
     const root = document.documentElement;
     const hero = document.querySelector<HTMLElement>(".hero");
+    const foundation = document.querySelector<HTMLElement>(".foundation");
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -45,8 +46,14 @@ export default function Home() {
       "(hover: hover) and (pointer: fine)",
     ).matches;
     const sections = document.querySelectorAll<HTMLElement>(
-      "main > section:not(.hero)",
+      "main > section:not(.hero), main > .siteFooter",
     );
+    const workflowList = document.querySelector<HTMLOListElement>(
+      ".workflow ol",
+    );
+    const workflowSteps = workflowList
+      ? Array.from(workflowList.querySelectorAll<HTMLElement>("li"))
+      : [];
     let observer: IntersectionObserver | undefined;
     if (!reducedMotion && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(
@@ -69,6 +76,8 @@ export default function Home() {
 
     const removeListeners: (() => void)[] = [];
     let frameId = 0;
+    let settleTimer: number | undefined;
+    let previousScrollY = window.scrollY;
     const updateScrollEffects = () => {
       frameId = 0;
       const scrollY = window.scrollY;
@@ -85,7 +94,13 @@ export default function Home() {
         String(Math.min(scrollY / maxScroll, 1)),
       );
       if (!reducedMotion) {
+        const scrollDelta = scrollY - previousScrollY;
+        previousScrollY = scrollY;
         const heroScroll = Math.min(scrollY, hero?.offsetHeight ?? 0);
+        root.style.setProperty(
+          "--scroll-drift",
+          `${Math.max(-18, Math.min(18, scrollDelta * -0.22))}px`,
+        );
         root.style.setProperty(
           "--hero-parallax-back",
           `${heroScroll * 0.12}px`,
@@ -110,11 +125,68 @@ export default function Home() {
           "--hero-orbit-rotation",
           `${heroProgress * 18}deg`,
         );
+        if (foundation) {
+          const bounds = foundation.getBoundingClientRect();
+          const progress = Math.max(
+            0,
+            Math.min(
+              1,
+              (window.innerHeight - bounds.top) /
+                (window.innerHeight + foundation.offsetHeight),
+            ),
+          );
+          foundation.style.setProperty(
+            "--foundation-parallax",
+            `${progress * -96}px`,
+          );
+        }
+
+        if (workflowList) {
+          const bounds = workflowList.getBoundingClientRect();
+          const anchor = window.innerHeight * 0.55;
+          let activeIndex = -1;
+          let nearestDistance = Infinity;
+
+          workflowSteps.forEach((step, index) => {
+            const stepBounds = step.getBoundingClientRect();
+            if (stepBounds.bottom <= 0 || stepBounds.top >= window.innerHeight) {
+              return;
+            }
+            const distance = Math.abs(
+              stepBounds.top + stepBounds.height / 2 - anchor,
+            );
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              activeIndex = index;
+            }
+          });
+          workflowSteps.forEach((step, index) => {
+            step.classList.toggle("active", index === activeIndex);
+          });
+          workflowList.style.setProperty(
+            "--workflow-progress",
+            String(
+              Math.max(
+                0,
+                Math.min(1, (anchor - bounds.top) / Math.max(bounds.height, 1)),
+              ),
+            ),
+          );
+        }
       }
     };
     const handleScroll = () => {
       if (frameId === 0) {
         frameId = window.requestAnimationFrame(updateScrollEffects);
+      }
+      if (!reducedMotion) {
+        if (settleTimer !== undefined) {
+          window.clearTimeout(settleTimer);
+        }
+        settleTimer = window.setTimeout(() => {
+          root.style.setProperty("--scroll-drift", "0px");
+          settleTimer = undefined;
+        }, 120);
       }
     };
 
@@ -186,7 +258,7 @@ export default function Home() {
       });
 
       const tiltElements = document.querySelectorAll<HTMLElement>(
-        ".terminal, .cards article, .reportGrid article, .notesGrid article",
+        ".terminal, .command, .cards article, .reportGrid article, .notesGrid article",
       );
       tiltElements.forEach((element) => {
         const tilt = (event: PointerEvent) => {
@@ -217,12 +289,16 @@ export default function Home() {
       if (frameId !== 0) {
         window.cancelAnimationFrame(frameId);
       }
+      if (settleTimer !== undefined) {
+        window.clearTimeout(settleTimer);
+      }
       sections.forEach((section) => {
         section.classList.remove("scroll-reveal", "is-visible");
       });
       root.classList.remove("motion-enabled");
       [
         "--scroll-progress",
+        "--scroll-drift",
         "--hero-parallax-back",
         "--hero-parallax-front",
         "--hero-content-shift",
@@ -230,6 +306,8 @@ export default function Home() {
         "--hero-orbit-scale",
         "--hero-orbit-rotation",
       ].forEach((property) => root.style.removeProperty(property));
+      foundation?.style.removeProperty("--foundation-parallax");
+      workflowList?.style.removeProperty("--workflow-progress");
     };
   }, []);
 
@@ -390,7 +468,7 @@ export default function Home() {
         </div>
         <ol>
           {steps.map(([n, t, d], i) => (
-            <li key={n} className={i === 1 ? "active" : ""}>
+            <li key={n}>
               <span>{n}</span>
               <div>
                 <h3>{t}</h3>
