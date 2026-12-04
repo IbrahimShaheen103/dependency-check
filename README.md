@@ -4,6 +4,10 @@ A small learning repository that demonstrates how a frontend developer can ident
 
 The project intentionally includes a set of frontend libraries in `package.json` as a test dataset. They are here to demonstrate dependency scanning and reporting; this repository is a security-scanning demo, not a production application.
 
+## Deployment
+
+The application is deployed on Vercel: [Open the live demo](https://dependency-check-19siwek7n-ibrahimshaheen103s-projects.vercel.app/).
+
 ## What is OWASP Dependency-Check?
 
 [OWASP Dependency-Check](https://owasp.org/www-project-dependency-check/) is a Software Composition Analysis (SCA) tool. It inspects project dependencies, identifies known components and versions, and checks them against vulnerability information such as the National Vulnerability Database (NVD).
