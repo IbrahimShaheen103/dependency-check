@@ -6,7 +6,7 @@ The project intentionally includes a set of frontend libraries in `package.json`
 
 ## Deployment
 
-The application is deployed on Vercel: [Open the live demo](https://dependency-check-19siwek7n-ibrahimshaheen103s-projects.vercel.app/).
+The application is deployed on Vercel: [Open the live demo](https://dependency-check-19mmf1hka-ibrahimshaheen103s-projects.vercel.app/).
 
 ## What is OWASP Dependency-Check?
 
