@@ -1,3 +1,14 @@
+.scrollProgress {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #55d6be, #b9ffbf 55%, #e0fff3);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
 .hero {
   position: relative;
   isolation: isolate;
@@ -5,21 +16,112 @@
   background: #071b1b;
 }
 
-.hero::before {
+.hero::before,
+.hero::after {
   position: absolute;
   z-index: 0;
   inset: -12rem 0;
-  background: radial-gradient(circle at 78% 38%, #438f7a42, transparent 25rem);
   content: "";
   pointer-events: none;
-  transform: translate3d(0, var(--hero-parallax-offset, 0px), 0);
+}
+
+.hero::before {
+  background:
+    radial-gradient(
+      circle at var(--pointer-x, 78%) var(--pointer-y, 38%),
+      #438f7a55,
+      transparent 25rem
+    ),
+    radial-gradient(ellipse at 18% 80%, #183b35aa, transparent 38rem);
+  transform: translate3d(0, var(--hero-parallax-back, 0px), 0);
   will-change: transform;
+}
+
+.hero::after {
+  inset: -8rem -10%;
+  background-image:
+    linear-gradient(#b9ffbf0b 1px, transparent 1px),
+    linear-gradient(90deg, #b9ffbf0b 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(ellipse at 76% 45%, #000 0%, transparent 62%);
+  opacity: 0.6;
+  transform: translate3d(0, var(--hero-parallax-front, 0px), 0);
+  will-change: transform;
+}
+
+.heroConstellation {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: -5%;
+  width: min(58vw, 680px);
+  aspect-ratio: 1;
+  opacity: 0.28;
+  pointer-events: none;
+  transform:
+    translate3d(
+      0,
+      calc(-50% + var(--hero-parallax-front, 0px)),
+      0
+    )
+    rotateY(var(--hero-orbit-tilt, 0deg))
+    rotate(var(--hero-orbit-rotation, 0deg))
+    scale(var(--hero-orbit-scale, 1));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.heroConstellation svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #8de5cb;
+  stroke-width: 1.2;
+}
+
+.heroConstellation .orbit {
+  stroke-dasharray: 2 10;
+  opacity: 0.6;
+}
+
+.heroConstellation .orbitOuter {
+  stroke: #b9ffbf;
+  stroke-dasharray: 1 12;
+}
+
+.heroConstellation .orbitPath {
+  stroke: #65b5a0;
+  stroke-dasharray: 5 9;
+  opacity: 0.7;
+}
+
+.heroConstellation .orbitNode {
+  fill: #b9ffbf;
+  stroke: #071b1b;
+  stroke-width: 4;
+}
+
+.heroConstellation .orbitCore {
+  fill: #b9ffbf14;
+  stroke: #b9ffbf;
+  stroke-width: 1.5;
 }
 
 .hero nav,
 .heroGrid {
   position: relative;
   z-index: 1;
+}
+
+.heroGrid {
+  transform: translate3d(0, var(--hero-content-shift, 0px), 0);
+  opacity: var(--hero-content-opacity, 1);
+}
+
+.motion-enabled .heroGrid {
+  will-change: transform, opacity;
 }
 
 .motion-enabled main > section:not(.hero).scroll-reveal {
@@ -35,10 +137,183 @@
   transform: translate3d(0, 0, 0);
 }
 
-@keyframes hero-arrive {
+.heroTitleLine {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+.progress span {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress span::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #e1ffe999, transparent);
+  content: "";
+  transform: translateX(-100%);
+}
+
+.motion-enabled .workflow.is-visible li {
+  animation: step-arrive 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.workflow.is-visible li:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.workflow.is-visible li:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.workflow.is-visible li:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.workflow.is-visible li:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+.workflow.is-visible li:nth-child(5) {
+  animation-delay: 220ms;
+}
+
+.workflow.is-visible li:nth-child(6) {
+  animation-delay: 275ms;
+}
+
+.motion-enabled .timing.is-visible .cards article,
+.motion-enabled .reports.is-visible .reportGrid article,
+.motion-enabled .notes.is-visible .notesGrid article {
+  animation: card-arrive 600ms ease both;
+}
+
+.motion-enabled .timing.is-visible .cards article:nth-child(2),
+.motion-enabled .reports.is-visible .reportGrid article:nth-child(2),
+.motion-enabled .notes.is-visible .notesGrid article:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.motion-enabled .timing.is-visible .cards article:nth-child(3),
+.motion-enabled .notes.is-visible .notesGrid article:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.motion-enabled .notes.is-visible .notesGrid article:nth-child(4) {
+  animation-delay: 270ms;
+}
+
+.terminal {
+  transform:
+    perspective(1100px)
+    rotateX(var(--card-tilt-x, 0deg))
+    rotateY(var(--card-tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.button,
+.pill,
+.command button {
+  transform: translate3d(var(--magnetic-x, 0px), var(--magnetic-y, 0px), 0);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.button::after {
+  position: absolute;
+  inset: auto 1.2rem 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms ease;
+}
+
+.button {
+  position: relative;
+}
+
+.cards article,
+.reportGrid article,
+.notesGrid article {
+  transform:
+    perspective(900px)
+    rotateX(var(--card-tilt-x, 0deg))
+    rotateY(var(--card-tilt-y, 0deg))
+    translate3d(0, var(--card-lift, 0px), 0);
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero nav a:not(.brand),
+.siteFooter a {
+  transition: color 200ms ease;
+}
+
+@keyframes hero-line-reveal {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0;
+    transform: translate3d(0, 0.4em, 0);
+  }
+
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-copy-arrive {
   from {
     opacity: 0;
-    transform: translate3d(0, 1.25rem, 0);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes terminal-reveal {
+  from {
+    clip-path: inset(0 0 14% round 8px);
+    opacity: 0;
+  }
+
+  to {
+    clip-path: inset(0 round 0);
+    opacity: 1;
+  }
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes node-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes scan-sweep {
+  65%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes step-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(-1rem, 0, 0);
   }
 
   to {
@@ -47,33 +322,109 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .heroGrid > div:first-child,
-  .terminal {
-    animation: hero-arrive 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+@keyframes card-arrive {
+  from {
+    opacity: 0;
   }
 
-  .terminal {
-    animation-delay: 120ms;
+  to {
+    opacity: 1;
   }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cards article,
-  .reportGrid article,
-  .notesGrid article {
-    transition: transform 220ms ease;
+@media (prefers-reduced-motion: no-preference) {
+  .heroTitleLine {
+    animation: hero-line-reveal 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
+  .heroTitleLine:nth-of-type(2) {
+    animation-delay: 100ms;
+  }
+
+  .heroGrid > div:first-child {
+    animation: hero-copy-arrive 900ms ease both;
+  }
+
+  .terminal {
+    animation: terminal-reveal 950ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .heroConstellation .orbitInner {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: orbit-spin 55s linear infinite;
+  }
+
+  .heroConstellation .orbitNode:nth-of-type(odd) {
+    animation: node-pulse 3s ease-in-out infinite;
+  }
+
+  .heroConstellation .nodeThree {
+    animation-delay: 900ms;
+  }
+
+  .progress span::after {
+    animation: scan-sweep 2.8s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .cards article:hover,
   .reportGrid article:hover,
   .notesGrid article:hover {
-    transform: translateY(-4px);
+    --card-lift: -5px;
   }
+
+  .button:hover::after {
+    transform: scaleX(1);
+  }
+
+  .hero nav a:not(.brand):hover,
+  .siteFooter a:hover {
+    color: var(--mint);
+  }
+}
+
+@media (max-width: 800px) {
+  .heroConstellation {
+    top: 30%;
+    right: -35%;
+    width: 90vw;
+    opacity: 0.2;
+  }
+
+  .hero::after {
+    background-size: 58px 58px;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    will-change: auto !important;
+  }
+
+  .heroGrid,
+  .heroConstellation,
+  .hero::before,
+  .hero::after,
+  .terminal,
+  .cards article,
+  .reportGrid article,
+  .notesGrid article,
+  .button,
+  .pill,
+  .command button {
+    transform: none !important;
   }
 }
